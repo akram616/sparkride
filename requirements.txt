@@ -1,4 +1,5 @@
 pyspark
-pandas
+pandas<3
 numpy
 jupyter
+matplotlib
