@@ -8,7 +8,9 @@ from pyspark.sql.types import (DateType, DoubleType, IntegerType, StringType,
 RACINE = os.path.dirname(os.path.abspath(__file__))
 BRUT = os.path.join(RACINE, "data", "brut")      # CSV générés
 BASE = os.path.join(RACINE, "data", "base")      # Parquet (étape 3)
-PROPRE = os.path.join(RACINE, "data", "propre")  # Parquet nettoyé (lot 2)
+PROPRE = os.path.join(RACINE, "data", "propre")  # Parquet nettoyé et enrichi (lot 2)
+RESULTATS = os.path.join(RACINE, "data", "resultats")  # exports CSV (lots 3 à 6)
+FLUX = os.path.join(RACINE, "data", "flux")      # fichiers du simulateur (lot 4)
 
 TABLES = ["zones", "chauffeurs", "clients", "courses", "paiements", "evaluations"]
 
@@ -17,7 +19,7 @@ def get_spark(nom="SparkRide"):
     spark = (SparkSession.builder
              .appName(nom)
              .master("local[*]")
-             .config("spark.hadoop.fs.defaultFS", "file:///")
+             .config("spark.hadoop.fs.defaultFS", "file:///")  # fichiers locaux, même si Hadoop/HDFS est installé
              .config("spark.sql.session.timeZone", "UTC")   # évite les décalages d'heure
              .config("spark.sql.shuffle.partitions", "8")
              .config("spark.driver.memory", "4g")
@@ -84,3 +86,15 @@ def lire_base(spark, table):
     df = spark.read.parquet(os.path.join(BASE, table))
     df.createOrReplaceTempView(table)
     return df
+
+
+def lire_propre(spark, nom="courses"):
+    """Lit la table enrichie du lot 2 et l'enregistre comme vue Spark SQL."""
+    df = spark.read.parquet(os.path.join(PROPRE, nom))
+    df.createOrReplaceTempView(nom)
+    return df
+
+
+def exporter(df, nom):
+    """Écrit un petit résultat en un seul fichier CSV dans data/resultats/<nom>/."""
+    df.coalesce(1).write.mode("overwrite").option("header", True).csv(os.path.join(RESULTATS, nom))

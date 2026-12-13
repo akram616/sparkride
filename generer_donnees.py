@@ -101,7 +101,7 @@ def generer(nb_courses, graine):
     nz = len(zones)
 
     # ---------------- chauffeurs ----------------
-    nb_ch = max(200, nb_courses // 1000)
+    nb_ch = max(100, nb_courses // 2500)
     chauffeurs = pd.DataFrame({
         "chauffeur_id": np.arange(1, nb_ch + 1),
         "nom": noms_aleatoires(rng, nb_ch),
@@ -110,7 +110,7 @@ def generer(nb_courses, graine):
         "zone_base": rng.choice(zones.zone_id, nb_ch, p=zones.popularite / zones.popularite.sum()),
     })
     qualite_ch = rng.normal(0, 1, nb_ch)          # qualité cachée -> notes
-    activite_ch = rng.pareto(2.0, nb_ch) + 0.3    # quelques chauffeurs très actifs
+    activite_ch = rng.lognormal(0, 0.35, nb_ch)  # activité variable (temps plein / partiel)
 
     # ---------------- clients ----------------
     nb_cl = max(1000, nb_courses // 40)

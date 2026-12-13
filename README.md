@@ -8,14 +8,21 @@ Projet du module **Processus décisionnel BigData** (EMSI, Pr. BENHADDI Meriem, 
 | --- | --- |
 | `generer_donnees.py` | Génère les 6 tables en CSV dans `data/brut/` (Casablanca, année 2025) |
 | `commun.py` | Session Spark, schémas `StructType`, chemins, `lire_base()` |
+| `simulateur.py` | Flux temps réel : un fichier JSON de demandes par minute simulée dans `data/flux/` |
 | `00_creation_base.ipynb` | Étape 3 : CSV → DataFrames typés → base Parquet dans `data/base/` |
+| `01_rdd.ipynb` | Lot 1 (F1–F4) : parsing RDD, statistiques, top 10, RDD vs DataFrame |
+| `02_dataframes.ipynb` | Lot 2 (F5–F8) : nettoyage, colonnes dérivées, jointures → `data/propre/` |
+| `03_spark_sql.ipynb` | Lot 3 (F9–F12) : KPIs, heures de pointe, classement `RANK`, clients inactifs |
+| `04_streaming.ipynb` | Lot 4 (F13–F16) : Structured Streaming, fenêtres glissantes, alertes de saturation |
+| `05_mllib.ipynb` | Lot 5 (F17–F20) : prix, durée, annulation, segmentation K-means |
+| `06_graphes.ipynb` | Lot 6 (F21–F22) : graphe des zones, degrés, PageRank (modèle GraphX) |
 
-Les notebooks des lots suivants (`01_rdd`, `02_dataframes`, …) seront ajoutés au fur et à mesure.
+Exécuter les notebooks **dans l'ordre** (00 à 06) : chacun utilise les données du précédent.
 
 ## Lancement
 
 1. Prérequis : Python 3.10+, Java 17, PySpark, pandas, numpy (`pip install -r requirements.txt`).
-2. Ouvrir Jupyter dans ce dossier et exécuter `00_creation_base.ipynb` du début à la fin (~1 min).
+2. Ouvrir Jupyter dans ce dossier et exécuter les notebooks dans l'ordre (≈ 8 min au total).
 
 **Windows** : si l'écriture Parquet échoue (`HADOOP_HOME is unset` ou `NativeIO$Windows.access0`),
 placer `winutils.exe` et `hadoop.dll` (version Hadoop de votre Spark) dans `C:\hadoop\bin`,
@@ -26,7 +33,7 @@ définir `HADOOP_HOME=C:\hadoop`, ajouter `%HADOOP_HOME%\bin` au `PATH`, puis re
 | Table | Lignes (≈) | Remarque |
 | --- | --- | --- |
 | zones | 30 | quartiers de Casablanca, `type_zone` : affaires, résidentiel, populaire, transport, loisirs, commercial |
-| chauffeurs | 2 000 | `type_vehicule` : Eco, Confort, Van |
+| chauffeurs | 800 | `type_vehicule` : Eco, Confort, Van |
 | clients | 50 000 | `segment` : occasionnel, regulier, professionnel |
 | courses | 2 000 000 | partitionnée par `annee` / `mois` ; `statut` : terminee, annulee_client, annulee_chauffeur |
 | paiements | 1 790 000 | une ligne par course terminée ; `mode` : especes, carte, portefeuille |
