@@ -1,5 +1,6 @@
-pyspark
+pyspark==4.3.0
 pandas<3
 numpy
+pyarrow>=18
 jupyter
 matplotlib
